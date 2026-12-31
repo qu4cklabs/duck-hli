@@ -42,13 +42,25 @@ CREATE_3D(stone_lantern.glb) + REFS[$REFS] + SHAPES[PROPORTION(lantern_env)] @ST
   | "Craft stone lantern near courtyard steps with a short inspect line"
 ```
 
-### Real-Time Host Loop Architecture (Context)
+### Reference Host Topology (Private Companion Stack)
 `DuckHLI v2.0` was designed to drive a 5-layer localhost real-time game-dev stack (standalone Godot 4.8 Studio console `22,877` LOC, bridge/FIFO gateway `:17421`, Studio Co-Pilot TCP `:17422`, live in-game TCP runtime `:17423` `5,575` LOC, warm headless Blender 5.3 HTTP daemon `:17424` `932` LOC removing ~11s cold starts, and a zero-dependency `preflight_gate.py` `575` LOC).
 
 ### Quick Start
+
+Run unit tests:
 ```bash
 python hli_parser.py --test
-python hli_parser.py "CREATE_3D(stone_lantern.glb) @GROUND_Z0 |> MOVE_PLACE(\$TARGET, zone_alpha@(12, 0, -4)) |> ADD_LORE(\$TARGET) @INSPECTABLE"
+```
+
+Bash (single-quoted or escaped `\$TARGET`):
+```bash
+python hli_parser.py 'CREATE_3D(stone_lantern.glb) @GROUND_Z0 |> MOVE_PLACE($TARGET, zone_alpha@(12, 0, -4)) |> ADD_LORE($TARGET) @INSPECTABLE'
+```
+
+PowerShell (single-quoted or escaped `\`$TARGET`):
+```powershell
+python hli_parser.py 'CREATE_3D(stone_lantern.glb) @GROUND_Z0 |> MOVE_PLACE($TARGET, zone_alpha@(12, 0, -4)) |> ADD_LORE($TARGET) @INSPECTABLE'
+python hli_parser.py "CREATE_3D(stone_lantern.glb) @GROUND_Z0 |> MOVE_PLACE(`$TARGET, zone_alpha@(12, 0, -4)) |> ADD_LORE(`$TARGET) @INSPECTABLE"
 ```
 
 ## License
@@ -58,5 +70,3 @@ MIT License. See [LICENSE](./LICENSE).
 - GitHub Profile: [github.com/qu4cklabs](https://github.com/qu4cklabs)
 - Lab Log (Dev Blog): [quacklabs.dev/blog](https://quacklabs.dev/blog)
 - Hugging Face Org: [huggingface.co/qu4cklabs-org](https://huggingface.co/qu4cklabs-org)
-- LinkedIn: [linkedin.com/in/darcy-maloney](https://www.linkedin.com/in/darcy-maloney/)
-- Sibling Repos: [local-token-saver](https://github.com/qu4cklabs/local-token-saver) | [godot-smash](https://github.com/qu4cklabs/godot-smash)
