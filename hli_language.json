@@ -1,0 +1,418 @@
+{
+  "version": "2.0.0",
+  "mined_from": {
+    "todo_pins": 566,
+    "inbox_jsons": 82,
+    "git_commits": 133,
+    "date": "2026-12-29"
+  },
+  "grammar": "VERB(target) + REFS[...] + SHAPES[ADD|CARVE|PROPORTION] @MODIFIERS | optional note",
+  "ebnf": "PROGRAM := STMT ( '|>' STMT )* ; STMT := CANONICAL | SHORTHAND ; CANONICAL := VERB '(' ARGS? ')' ( '+' CLAUSE )* ( '@' MODIFIER )* ( '|' NOTE )? ; SHORTHAND := 'HLI[' VERB ']' TARGET ( '+' SHORTHAND_CLAUSE )* ( '@' MODIFIER )* ( '|' NOTE )?",
+  "core_skill": {
+    "skill_name": "hli-lang",
+    "skill_path": "skills/hli-lang/SKILL.md",
+    "mirror_skill_path": "skills/hli-lang/SKILL.md",
+    "spec_path": "README.md"
+  },
+  "types": {
+    "Asset3D": {
+      "description": "Path or filename of a 3D model asset (.glb/.gltf) or Blender recipe asset ID.",
+      "examples": ["workbench_console.glb", "assets/models/cracked_stone_lantern.glb"]
+    },
+    "Texture2D": {
+      "description": "2D image texture or PBR material set path (.png/.jpg/.webp or polyhaven_pbr folder).",
+      "examples": ["assets/textures/slate_trim.png", "assets/foss/polyhaven_pbr/plaster_01"]
+    },
+    "PaletteColor": {
+      "description": "Named swatch from palette.json or hex color literal (#RRGGBB).",
+      "examples": ["#D8A45C", "palette:warm_sandstone"]
+    },
+    "RefImage": {
+      "description": "External reference art or moodboard image path attached via + REFS[...].",
+      "examples": ["refs/retro_console.png", "refs/bone_lantern.jpg"]
+    },
+    "AudioRef": {
+      "description": "Reference audio track (.wav/.ogg) or entry in data/audio_references.json.",
+      "examples": ["refs/cozy_lute_ref.ogg", "audio_ref:acoustic_96bpm"]
+    },
+    "ShapeGuide": {
+      "description": "3D Workbench geometric intent volume: ADD(name), CARVE(name), or PROPORTION(name).",
+      "primitives": ["ADD", "CARVE", "PROPORTION"],
+      "examples": ["ADD(box1)", "CARVE(cyl1)", "PROPORTION(silhouette_guide)"]
+    },
+    "RegionVolume": {
+      "description": "Localized 3D sphere/region edit target: REGION(pos, radius, action).",
+      "examples": ["REGION((0.2, 0.8, 0.0), 0.35, deepen)"]
+    },
+    "WorldCoord": {
+      "description": "World-anchored 3D coordinate literal in form world_id@(x, y, z).",
+      "examples": ["zone_alpha@(12, 0, -4)", "courtyard@(2.5, 0.0, -3.0)"]
+    },
+    "WorldId": {
+      "description": "Named your 3D game planet, interior, or map zone identifier.",
+      "examples": ["zone_alpha", "courtyard", "interior", "crystal_sanctuary"]
+    },
+    "LoreNode": {
+      "description": "Dialogue Manager 3 section ID (file.dialogue:title) or data/landmarks.json entry ID.",
+      "examples": ["slate_prism_intro", "ch1_hub.dialogue:cobble_lantern"]
+    },
+    "ScriptRef": {
+      "description": "GDScript file path or script:function symbol reference.",
+      "examples": ["scripts/ch1_echo_worlds.gd", "scripts/player.gd:_physics_process"]
+    },
+    "AudioAsset": {
+      "description": "SFX key in scripts/sound_fx.gd or audio file under assets/audio/.",
+      "examples": ["bgm_courtyard.wav", "sfx/pebble_sonar_ping.wav", "step"]
+    },
+    "LightPreset": {
+      "description": "Named lighting sample ID in data/director_samples.json:lighting_samples.",
+      "examples": ["cozy_bone", "golden_quartz", "deep_nebula"]
+    },
+    "OptionSet": {
+      "description": "Open Needs Attention decision card (iter_pick or opt_choice) with 3-4 auditionable options; user pick binds $CARRY.",
+      "fields": ["card_id", "kind", "status", "options"]
+    },
+    "GoalReview": {
+      "description": "Mandatory Needs Attention completion card emitted by duckstudio_set_pin_status(..., state='done') after live reload.",
+      "fields": ["commit", "banner", "changed_files", "visual_proof", "carried_target"]
+    }
+  },
+  "operators": {
+    "|>": {
+      "kind": "binary_infix",
+      "role": "pipeline",
+      "semantics": "Chain left command output ($CARRY) as implicit $TARGET of right command; pauses for user pick if left returns OptionSet."
+    },
+    "+": {
+      "kind": "clause_join",
+      "role": "compose",
+      "semantics": "Attach typed resource clauses (REFS[...], SHAPES[...], REGION(...), MAP(...)) or shorthand counters (N ref(s), N shape(s), map:world)."
+    },
+    "@": {
+      "kind": "prefix_decorator",
+      "role": "modifier",
+      "semantics": "Bind an enforceable constraint decorator (@STRICT_REF, @GROUND_Z0, etc.) to the current statement."
+    },
+    "|": {
+      "kind": "trailing_delimiter",
+      "role": "inline_note",
+      "semantics": "Attach an optional concise imperative note or comment to the end of a statement."
+    },
+    "$TARGET": {
+      "kind": "context_binding",
+      "role": "active_selection",
+      "semantics": "Resolves to the currently selected asset, landmark, world, or telemetry target in Studio."
+    },
+    "$CARRY": {
+      "kind": "context_binding",
+      "role": "pipeline_value",
+      "semantics": "Resolves to the primary output artifact (or winning OptionSet pick) carried across '|>' from the previous stage."
+    },
+    "$REFS": {
+      "kind": "context_binding",
+      "role": "attached_refs",
+      "semantics": "Resolves to the RefImage[] or AudioRef[] currently pinned in Studio's multi-ref shelf."
+    },
+    "$SHAPES": {
+      "kind": "context_binding",
+      "role": "attached_shapes",
+      "semantics": "Resolves to the active 3D Workbench ShapeGuide[] volumes (ADD/CARVE/PROPORTION)."
+    },
+    "$WORLD": {
+      "kind": "context_binding",
+      "role": "active_world",
+      "semantics": "Resolves to the active planet/world ID from Studio Map Maker or live game telemetry."
+    }
+  },
+  "verbs": [
+    {
+      "id": "MODIFY_3D",
+      "short": "Reshape/fix an existing .glb mesh",
+      "tip": "HLI Verb: Modify the active 3D model using attached reference images, shape-intent guides, and modifiers.",
+      "empirical_hits": 137,
+      "routes_to_functions": [
+        "tools/blender_*.py",
+        "tools/run_asset_recipe.py",
+        "tools/preflight_gate.py"
+      ],
+      "verify_gate": "preflight_gate.py --glb + Z=0 grounded + baseColorFactor exported",
+      "skill_name": "hli-modify-3d",
+      "skill_path": "skills/hli-modify-3d/SKILL.md",
+      "mirror_skill_path": "skills/hli-modify-3d/SKILL.md",
+      "signature": "MODIFY_3D(target: Asset3D, refs?: RefImage[], shapes?: ShapeGuide[], region?: RegionVolume) -> GoalReview",
+      "params": [
+        {"name": "target", "type": "Asset3D", "optional": false},
+        {"name": "refs", "type": "RefImage[]", "optional": true, "default": "$REFS"},
+        {"name": "shapes", "type": "ShapeGuide[]", "optional": true, "default": "$SHAPES"},
+        {"name": "region", "type": "RegionVolume", "optional": true}
+      ],
+      "returns": "GoalReview",
+      "carries_types": ["Asset3D"],
+      "allowed_modifiers": ["@STRICT_REF", "@APPLY_ALL", "@NO_CLIP", "@GROUND_Z0", "@INSPECTABLE", "@OPTIONS_3"],
+      "pipes_into": ["RETEXTURE", "MOVE_PLACE", "FIX_CLIP_BUG", "ADD_LORE", "OPT_VARIANTS", "KITBASH"]
+    },
+    {
+      "id": "CREATE_3D",
+      "short": "Build a brand-new .glb from refs/shapes",
+      "tip": "HLI Verb: Create a brand-new 3D model combining attached reference art and shape-intent guides.",
+      "empirical_hits": 137,
+      "routes_to_functions": [
+        "tools/blender_<new>.py",
+        "data/asset_recipes.json",
+        "scripts/world_builder.gd"
+      ],
+      "verify_gate": "recipe registered + preflight_gate.py --glb PASS",
+      "skill_name": "hli-create-3d",
+      "skill_path": "skills/hli-create-3d/SKILL.md",
+      "mirror_skill_path": "skills/hli-create-3d/SKILL.md",
+      "signature": "CREATE_3D(name: Asset3D, refs?: RefImage[], shapes?: ShapeGuide[]) -> GoalReview",
+      "params": [
+        {"name": "name", "type": "Asset3D", "optional": false},
+        {"name": "refs", "type": "RefImage[]", "optional": true, "default": "$REFS"},
+        {"name": "shapes", "type": "ShapeGuide[]", "optional": true, "default": "$SHAPES"}
+      ],
+      "returns": "GoalReview",
+      "carries_types": ["Asset3D"],
+      "allowed_modifiers": ["@STRICT_REF", "@NO_CLIP", "@GROUND_Z0", "@INSPECTABLE", "@OPTIONS_3", "@CONCISE_VOICE"],
+      "pipes_into": ["MODIFY_3D", "RETEXTURE", "MOVE_PLACE", "KITBASH", "ADD_LORE", "FIX_CLIP_BUG", "OPT_VARIANTS"]
+    },
+    {
+      "id": "RETEXTURE",
+      "short": "Swap/upgrade textures, PBR, or palette",
+      "tip": "HLI Verb: Re-texture or re-material the active 3D model using attached textures, FOSS PBR, or reference art.",
+      "empirical_hits": 18,
+      "routes_to_functions": [
+        "assets/textures/*",
+        "assets/foss/polyhaven_pbr/*",
+        "tools/tex_craft.py",
+        "palette.json"
+      ],
+      "verify_gate": "baseColorFactor/Texture present + zero VRAM bloat",
+      "skill_name": "hli-retexture",
+      "skill_path": "skills/hli-retexture/SKILL.md",
+      "mirror_skill_path": "skills/hli-retexture/SKILL.md",
+      "signature": "RETEXTURE(target: Asset3D, source: Texture2D | RefImage | PaletteColor, region?: RegionVolume) -> GoalReview",
+      "params": [
+        {"name": "target", "type": "Asset3D", "optional": false},
+        {"name": "source", "type": "Texture2D | RefImage | PaletteColor", "optional": true, "default": "$REFS"},
+        {"name": "region", "type": "RegionVolume", "optional": true}
+      ],
+      "returns": "GoalReview",
+      "carries_types": ["Asset3D"],
+      "allowed_modifiers": ["@STRICT_REF", "@APPLY_ALL", "@KEEP_EXPOSURE", "@OPTIONS_3"],
+      "pipes_into": ["MODIFY_3D", "MOVE_PLACE", "FIX_CLIP_BUG", "LIGHT_MOOD", "OPT_VARIANTS", "ADD_LORE"]
+    },
+    {
+      "id": "KITBASH",
+      "short": "Fuse multiple assets & refs into one",
+      "tip": "HLI Verb: Combine/kitbash multiple staged 3D assets and references into one unified model.",
+      "empirical_hits": 139,
+      "routes_to_functions": [
+        "tools/blender_*.py",
+        "tools/local_art_gen.py --init-imgs",
+        "data/asset_recipes.json"
+      ],
+      "verify_gate": "preflight_gate.py --glb + clean silhouette",
+      "skill_name": "hli-kitbash",
+      "skill_path": "skills/hli-kitbash/SKILL.md",
+      "mirror_skill_path": "skills/hli-kitbash/SKILL.md",
+      "signature": "KITBASH(targets: Asset3D[], refs?: RefImage[], shapes?: ShapeGuide[]) -> GoalReview",
+      "params": [
+        {"name": "targets", "type": "Asset3D[]", "optional": false},
+        {"name": "refs", "type": "RefImage[]", "optional": true, "default": "$REFS"},
+        {"name": "shapes", "type": "ShapeGuide[]", "optional": true, "default": "$SHAPES"}
+      ],
+      "returns": "GoalReview",
+      "carries_types": ["Asset3D"],
+      "allowed_modifiers": ["@STRICT_REF", "@NO_CLIP", "@GROUND_Z0", "@INSPECTABLE", "@OPTIONS_3"],
+      "pipes_into": ["MODIFY_3D", "RETEXTURE", "MOVE_PLACE", "FIX_CLIP_BUG", "ADD_LORE", "OPT_VARIANTS"]
+    },
+    {
+      "id": "MOVE_PLACE",
+      "short": "Relocate or place prop/landmark on world",
+      "tip": "HLI Verb: Move, relocate, or integrate the active 3D asset(s) at exact Map Maker world coordinates.",
+      "empirical_hits": 146,
+      "routes_to_functions": [
+        "data/studio_map_design.json",
+        "data/landmarks.json",
+        "scripts/world_builder.gd:hot_reload_landmarks_and_props"
+      ],
+      "verify_gate": "no doorway/quest overlap + live hot-reload",
+      "skill_name": "hli-move-place",
+      "skill_path": "skills/hli-move-place/SKILL.md",
+      "mirror_skill_path": "skills/hli-move-place/SKILL.md",
+      "signature": "MOVE_PLACE(target: Asset3D, dest: WorldCoord, world?: WorldId) -> GoalReview",
+      "params": [
+        {"name": "target", "type": "Asset3D", "optional": false},
+        {"name": "dest", "type": "WorldCoord", "optional": false},
+        {"name": "world", "type": "WorldId", "optional": true, "default": "$WORLD"}
+      ],
+      "returns": "GoalReview",
+      "carries_types": ["Asset3D", "WorldCoord", "WorldId"],
+      "allowed_modifiers": ["@APPLY_ALL", "@NO_CLIP", "@GROUND_Z0", "@INSPECTABLE"],
+      "pipes_into": ["FIX_CLIP_BUG", "ADD_LORE", "LIGHT_MOOD", "AUDIO_TUNE"]
+    },
+    {
+      "id": "ADD_LORE",
+      "short": "Add/edit concise dialogue, lore & clues",
+      "tip": "HLI Verb: Add or tighten dialogue, lore, or inspectable landmark text in punchy comic voice.",
+      "empirical_hits": 153,
+      "routes_to_functions": [
+        "data/dialogue/*.dialogue",
+        "tools/compile_story.py",
+        "tools/story_bible_guard.py",
+        "data/landmarks.json"
+      ],
+      "verify_gate": "compile_story.py --check + story_bible_guard.py 0 violations",
+      "skill_name": "hli-add-lore",
+      "skill_path": "skills/hli-add-lore/SKILL.md",
+      "mirror_skill_path": "skills/hli-add-lore/SKILL.md",
+      "signature": "ADD_LORE(target: LoreNode | Asset3D, refs?: RefImage[]) -> GoalReview",
+      "params": [
+        {"name": "target", "type": "LoreNode | Asset3D", "optional": false},
+        {"name": "refs", "type": "RefImage[]", "optional": true, "default": "$REFS"}
+      ],
+      "returns": "GoalReview",
+      "carries_types": ["LoreNode", "Asset3D"],
+      "allowed_modifiers": ["@CONCISE_VOICE", "@INSPECTABLE", "@APPLY_ALL", "@STRICT_REF", "@OPTIONS_3"],
+      "pipes_into": ["OPT_VARIANTS", "AUDIO_TUNE", "MOVE_PLACE", "FIX_CLIP_BUG"]
+    },
+    {
+      "id": "FIX_CLIP_BUG",
+      "short": "Fix clipping, stuck colliders & freezes",
+      "tip": "HLI Verb: Fix mesh clipping, hidden active colliders, controls freezes, or gameplay bugs.",
+      "empirical_hits": 168,
+      "routes_to_functions": [
+        "scripts/world_builder.gd",
+        "scripts/ch1_echo_worlds.gd:_set_root_active",
+        "scripts/player.gd",
+        "tools/preflight_gate.py:hidden_colliders"
+      ],
+      "verify_gate": "Godot --check-only + hidden_colliders 0 flagged",
+      "skill_name": "hli-fix-clip-bug",
+      "skill_path": "skills/hli-fix-clip-bug/SKILL.md",
+      "mirror_skill_path": "skills/hli-fix-clip-bug/SKILL.md",
+      "signature": "FIX_CLIP_BUG(target: WorldCoord | Asset3D | ScriptRef) -> GoalReview",
+      "params": [
+        {"name": "target", "type": "WorldCoord | Asset3D | ScriptRef", "optional": false}
+      ],
+      "returns": "GoalReview",
+      "carries_types": ["Asset3D", "WorldCoord", "ScriptRef"],
+      "allowed_modifiers": ["@NO_CLIP", "@APPLY_ALL", "@GROUND_Z0"],
+      "pipes_into": ["MOVE_PLACE", "MODIFY_3D", "LIGHT_MOOD", "ADD_LORE"]
+    },
+    {
+      "id": "LIGHT_MOOD",
+      "short": "Tune local lighting, mood & glow",
+      "tip": "HLI Verb: Adjust local lights, fog, glow, contrast, or mood preset without blowing out global exposure.",
+      "empirical_hits": 25,
+      "routes_to_functions": [
+        "data/director_samples.json",
+        "scripts/director_debug_menu.gd",
+        "scripts/world_builder.gd:_world_env/_sun_light"
+      ],
+      "verify_gate": "Godot --check-only + director_samples.json valid",
+      "skill_name": "hli-light-mood",
+      "skill_path": "skills/hli-light-mood/SKILL.md",
+      "mirror_skill_path": "skills/hli-light-mood/SKILL.md",
+      "signature": "LIGHT_MOOD(target: WorldId | LightPreset, refs?: RefImage[]) -> GoalReview",
+      "params": [
+        {"name": "target", "type": "WorldId | LightPreset", "optional": false},
+        {"name": "refs", "type": "RefImage[]", "optional": true, "default": "$REFS"}
+      ],
+      "returns": "GoalReview",
+      "carries_types": ["WorldId", "LightPreset"],
+      "allowed_modifiers": ["@KEEP_EXPOSURE", "@STRICT_REF", "@APPLY_ALL", "@OPTIONS_3"],
+      "pipes_into": ["AUDIO_TUNE", "OPT_VARIANTS", "FIX_CLIP_BUG"]
+    },
+    {
+      "id": "AUDIO_TUNE",
+      "short": "Swap SFX, BGM loops, footsteps & sync",
+      "tip": "HLI Verb: Tune, swap, sync, or compose audio/music/footstep/voice samples via SoundFX or /banger.",
+      "empirical_hits": 69,
+      "routes_to_functions": [
+        "scripts/sound_fx.gd",
+        "data/director_samples.json",
+        "assets/audio/*"
+      ],
+      "verify_gate": "audio files exist on disk + Godot --check-only",
+      "skill_name": "hli-audio-tune",
+      "skill_path": "skills/hli-audio-tune/SKILL.md",
+      "mirror_skill_path": "skills/hli-audio-tune/SKILL.md",
+      "signature": "AUDIO_TUNE(target: AudioAsset | WorldId, refs?: AudioRef[]) -> GoalReview",
+      "params": [
+        {"name": "target", "type": "AudioAsset | WorldId", "optional": false},
+        {"name": "refs", "type": "AudioRef[]", "optional": true, "default": "$REFS"}
+      ],
+      "returns": "GoalReview",
+      "carries_types": ["AudioAsset", "WorldId"],
+      "allowed_modifiers": ["@STRICT_REF", "@APPLY_ALL", "@OPTIONS_3"],
+      "pipes_into": ["OPT_VARIANTS", "LIGHT_MOOD", "FIX_CLIP_BUG"]
+    },
+    {
+      "id": "OPT_VARIANTS",
+      "short": "Generate 3-4 auditionable options first",
+      "tip": "HLI Verb: Generate 3-4 concrete options (/iter or /opt) and post to Needs Attention before locking.",
+      "empirical_hits": 139,
+      "routes_to_functions": [
+        "tools/local_art_gen.py --init-imgs",
+        "duckstudio_attention_post(opt_choice/iter_pick)"
+      ],
+      "verify_gate": "status='open' card in needs_attention.json",
+      "skill_name": "hli-opt-variants",
+      "skill_path": "skills/hli-opt-variants/SKILL.md",
+      "mirror_skill_path": "skills/hli-opt-variants/SKILL.md",
+      "signature": "OPT_VARIANTS(target: Asset3D | LoreNode | AudioAsset, refs?: RefImage[]) -> OptionSet",
+      "params": [
+        {"name": "target", "type": "Asset3D | LoreNode | AudioAsset", "optional": false},
+        {"name": "refs", "type": "RefImage[]", "optional": true, "default": "$REFS"}
+      ],
+      "returns": "OptionSet",
+      "carries_types": ["Asset3D", "LoreNode", "AudioAsset", "LightPreset", "RefImage"],
+      "allowed_modifiers": ["@OPTIONS_3", "@STRICT_REF", "@CONCISE_VOICE", "@KEEP_EXPOSURE", "@GROUND_Z0"],
+      "pipes_into": ["CREATE_3D", "MODIFY_3D", "RETEXTURE", "KITBASH", "ADD_LORE", "LIGHT_MOOD", "AUDIO_TUNE"]
+    }
+  ],
+  "modifiers": [
+    {
+      "id": "@STRICT_REF",
+      "tip": "Stay strictly faithful to attached Reference Art / existing asset silhouette and style.",
+      "enforces": "Read all attached refs first; do not invent unrelated motifs."
+    },
+    {
+      "id": "@APPLY_ALL",
+      "tip": "Propamber the exact same fix or upgrade across all matching instances/entrances/worlds.",
+      "enforces": "Grep all call sites/copies and update consistently."
+    },
+    {
+      "id": "@NO_CLIP",
+      "tip": "Eliminate mesh/rock/arch clipping and disable CollisionShape3D on any hidden parent.",
+      "enforces": "Check offsets + preflight_gate.py hidden_colliders."
+    },
+    {
+      "id": "@GROUND_Z0",
+      "tip": "Seat every part firmly on Z=0 with zero floating pieces.",
+      "enforces": "ground_root_and_report() min_z ~= 0.0."
+    },
+    {
+      "id": "@KEEP_EXPOSURE",
+      "tip": "Add local warmth, glow, or contrast WITHOUT raising global exposure.",
+      "enforces": "Use local OmniLight3D/emissive accents; keep tonemap_exposure <= baseline."
+    },
+    {
+      "id": "@INSPECTABLE",
+      "tip": "Register lore text + interactive in-game inspect prompt on this object/landmark.",
+      "enforces": "data/landmarks.json entry + dialogue cue + compile_story.py."
+    },
+    {
+      "id": "@OPTIONS_3",
+      "tip": "Post 3-4 auditionable variants/options to Needs Attention before committing one winner.",
+      "enforces": "duckstudio_attention_post(status='open')."
+    },
+    {
+      "id": "@CONCISE_VOICE",
+      "tip": "Enforce punchy comic comic voice: <=25 words, Player-Speaks-First, zero em dashes.",
+      "enforces": "tools/story_bible_guard.py 0 violations."
+    }
+  ]
+}
