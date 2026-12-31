@@ -6,13 +6,13 @@ Built by [QuackLabs](https://quacklabs.dev) | [Interactive HF Playground](https:
 
 ---
 
-## Part 1: In Plain English
+## Overview
 
 When you build a 3D game with AI, you end up typing the same giant paragraphs over and over: "keep it grounded at Z=0, do not stray from the reference picture, check it does not clip the doorway, show me 3 options before locking it in."
 
 **DuckHLI** turns those repeated paragraphs into compact, one-line typed commands (`verbs` + `|>` pipelines + `@MODIFIER` guardrails). A tiny zero-dependency Python parser checks types and rules before an AI agent executes anything, then chains straight into preflight verification and human review.
 
-## Part 2: Technical Details & For AI Agents
+## Technical Details
 
 ### Zero-Dependency Implementation
 - `hli_parser.py`: Python 3.12 stdlib parser, typechecker, and skill dispatch planner with **14 built-in unit tests** (`python hli_parser.py --test`).
