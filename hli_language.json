@@ -10,8 +10,7 @@
   "ebnf": "PROGRAM := STMT ( '|>' STMT )* ; STMT := CANONICAL | SHORTHAND ; CANONICAL := VERB '(' ARGS? ')' ( '+' CLAUSE )* ( '@' MODIFIER )* ( '|' NOTE )? ; SHORTHAND := 'HLI[' VERB ']' TARGET ( '+' SHORTHAND_CLAUSE )* ( '@' MODIFIER )* ( '|' NOTE )?",
   "core_skill": {
     "skill_name": "hli-lang",
-    "skill_path": "skills/hli-lang/SKILL.md",
-    "mirror_skill_path": "skills/hli-lang/SKILL.md",
+    "skill_handler": "hli-lang",
     "spec_path": "README.md"
   },
   "types": {
@@ -263,7 +262,7 @@
         "tools/story_bible_guard.py",
         "data/landmarks.json"
       ],
-      "verify_gate": "compile_story.py --check + story_bible_guard.py 0 violations",
+      "verify_gate": "compile_story --check + style_guard 0 violations",
       "skill_name": "hli-add-lore",
       "skill_path": "skills/hli-add-lore/SKILL.md",
       "mirror_skill_path": "skills/hli-add-lore/SKILL.md",
@@ -356,7 +355,7 @@
       "empirical_hits": 139,
       "routes_to_functions": [
         "tools/local_art_gen.py --init-imgs",
-        "duckstudio_attention_post(opt_choice/iter_pick)"
+        "attention_hook(opt_choice/iter_pick)"
       ],
       "verify_gate": "status='open' card in needs_attention.json",
       "skill_name": "hli-opt-variants",
@@ -381,7 +380,7 @@
     },
     {
       "id": "@APPLY_ALL",
-      "tip": "Propamber the exact same fix or upgrade across all matching instances/entrances/worlds.",
+      "tip": "Propagate the exact same fix or upgrade across all matching instances/entrances/worlds.",
       "enforces": "Grep all call sites/copies and update consistently."
     },
     {
@@ -407,12 +406,12 @@
     {
       "id": "@OPTIONS_3",
       "tip": "Post 3-4 auditionable variants/options to Needs Attention before committing one winner.",
-      "enforces": "duckstudio_attention_post(status='open')."
+      "enforces": "attention_hook(status='open')."
     },
     {
       "id": "@CONCISE_VOICE",
-      "tip": "Enforce punchy comic comic voice: <=25 words, Player-Speaks-First, zero em dashes.",
-      "enforces": "tools/story_bible_guard.py 0 violations."
+      "tip": "Enforce concise dialogue style: <=25 words per line with consistent voice.",
+      "enforces": "style_guard 0 violations."
     }
   ]
 }
