@@ -52,3 +52,10 @@ python hli_parser.py "CREATE_3D(stone_lantern.glb) @GROUND_Z0 |> MOVE_PLACE(\$TA
 
 ## License
 MIT License. See [LICENSE](./LICENSE).
+## Links
+
+- GitHub Profile: [github.com/qu4cklabs](https://github.com/qu4cklabs)
+- Lab Log (Dev Blog): [quacklabs.dev/blog](https://quacklabs.dev/blog)
+- Hugging Face Org: [huggingface.co/qu4cklabs-org](https://huggingface.co/qu4cklabs-org)
+- LinkedIn: [linkedin.com/in/darcy-maloney](https://www.linkedin.com/in/darcy-maloney/)
+- Sibling Repos: [local-token-saver](https://github.com/qu4cklabs/local-token-saver) | [godot-smash](https://github.com/qu4cklabs/godot-smash)
