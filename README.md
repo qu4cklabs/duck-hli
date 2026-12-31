@@ -1,6 +1,6 @@
-# DuckHLI v2.0
+# DuckHLI v2.0 (Human-Language Interface)
 
-A statically typed, zero-dependency **prompt-replacement DSL** for real-time AI game development, derived empirically from **566 historical dev pins**, **82 structured inbox packets**, and **133 commits**.
+A statically typed, zero-dependency **prompt-replacement DSL** for real-time AI game development, derived empirically from A statically typed, zero-dependency **Human-Language Interface** (HLI, a nod to CLI) prompt-replacement DSL for real-time AI game development, derived empirically from **566 historical dev pins**, **82 structured inbox packets**, and **133 commits**.
 
 Built by [QuackLabs](https://quacklabs.dev) | [Interactive HF Playground](https://huggingface.co/spaces/qu4cklabs/duck-hli-playground) | [Taxonomy Dataset](https://huggingface.co/datasets/qu4cklabs/realtime-gamedev-hli-taxonomy) | [Contact](mailto:contact@quacklabs.dev)
 
@@ -10,7 +10,7 @@ Built by [QuackLabs](https://quacklabs.dev) | [Interactive HF Playground](https:
 
 When you build a 3D game with AI, you end up typing the same giant paragraphs over and over: "keep it grounded at Z=0, do not stray from the reference picture, check it does not clip the doorway, show me 3 options before locking it in."
 
-**DuckHLI** turns those repeated paragraphs into compact, one-line typed commands (`verbs` + `|>` pipelines + `@MODIFIER` guardrails). A tiny zero-dependency Python parser checks types and rules before an AI agent executes anything, then chains straight into preflight verification and human review.
+**DuckHLI** turns those repeated paragraphs into compact, one-line typed commands (`verbs` + `|>` pipelines + `@MODIFIER` **DuckHLI** (Human-Language Interface) turns those repeated paragraphs into compact, one-line typed commands (`verbs` + `|>` pipelines + `@MODIFIER` guardrails). A tiny zero-dependency Python parser checks types and rules before an AI agent executes anything, then chains straight into preflight verification and human review.straight into preflight verification and human review.
 
 ## Technical Details
 
