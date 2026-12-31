@@ -1,6 +1,6 @@
 # DuckHLI v2.0 (Human-Language Interface)
 
-A statically typed, zero-dependency **prompt-replacement DSL** for real-time AI game development, derived empirically from A statically typed, zero-dependency **Human-Language Interface** (HLI, a nod to CLI) prompt-replacement DSL for real-time AI game development, derived empirically from **566 historical dev pins**, **82 structured inbox packets**, and **133 commits**.
+A statically typed, zero-dependency **Human-Language Interface** (HLI, a nod to CLI) prompt-replacement DSL for real-time AI game development, derived empirically from **566 historical dev pins**, **82 structured inbox packets**, and **133 commits**.
 
 Built by [QuackLabs](https://quacklabs.dev) | [Interactive HF Playground](https://huggingface.co/spaces/qu4cklabs/duck-hli-playground) | [Taxonomy Dataset](https://huggingface.co/datasets/qu4cklabs/realtime-gamedev-hli-taxonomy) | [Contact](mailto:contact@quacklabs.dev)
 
@@ -10,7 +10,7 @@ Built by [QuackLabs](https://quacklabs.dev) | [Interactive HF Playground](https:
 
 When you build a 3D game with AI, you end up typing the same giant paragraphs over and over: "keep it grounded at Z=0, do not stray from the reference picture, check it does not clip the doorway, show me 3 options before locking it in."
 
-**DuckHLI** turns those repeated paragraphs into compact, one-line typed commands (`verbs` + `|>` pipelines + `@MODIFIER` **DuckHLI** (Human-Language Interface) turns those repeated paragraphs into compact, one-line typed commands (`verbs` + `|>` pipelines + `@MODIFIER` guardrails). A tiny zero-dependency Python parser checks types and rules before an AI agent executes anything, then chains straight into preflight verification and human review.straight into preflight verification and human review.
+**DuckHLI** (Human-Language Interface) turns those repeated paragraphs into compact, one-line typed commands (`verbs` + `|>` pipelines + `@MODIFIER` guardrails). A tiny zero-dependency Python parser checks types and rules before an AI agent executes anything, then chains straight into preflight verification and human review.
 
 ## Technical Details
 
@@ -19,6 +19,7 @@ When you build a 3D game with AI, you end up typing the same giant paragraphs ov
 - `hli_language.json`: Formal schema defining all **10 verbs**, **8 precedence-ordered `@MODIFIER` decorators**, context bindings (`$TARGET`, `$CARRY`, `$REFS`, `$SHAPES`, `$WORLD`), and `|>` pipe compatibility rules.
 
 ### Empirical 10-Verb Taxonomy (Measured Across 566 Historical Pins)
+
 | Verb | Hits (566) | Purpose |
 | :--- | ---: | :--- |
 | `FIX_CLIP_BUG` | 168 | Colliders, clipping, control freezes, clearance |
@@ -52,8 +53,8 @@ python hli_parser.py "CREATE_3D(stone_lantern.glb) @GROUND_Z0 |> MOVE_PLACE(\$TA
 
 ## License
 MIT License. See [LICENSE](./LICENSE).
-## Links
 
+## Links
 - GitHub Profile: [github.com/qu4cklabs](https://github.com/qu4cklabs)
 - Lab Log (Dev Blog): [quacklabs.dev/blog](https://quacklabs.dev/blog)
 - Hugging Face Org: [huggingface.co/qu4cklabs-org](https://huggingface.co/qu4cklabs-org)
